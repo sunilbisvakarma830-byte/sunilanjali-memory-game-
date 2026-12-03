@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sunilanjali Memory Game ❤️</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#fce4ec;display:flex;justify-content:center;min-height:100vh}
+.phone{width:390px;max-width:100%;background:#fff;min-height:100vh;padding:14px;text-align:center}
+h1{font-size:22px;margin:8px 0 2px}
+p{color:#666;font-size:13px}
+.top{display:flex;justify-content:space-between;background:#fff3cd;border:2px solid #111;border-radius:12px;padding:10px;font-weight:800;margin-bottom:10px}
+button{border:2px solid #111;border-radius:12px;padding:12px;font-weight:800;background:#111;color:#fff;cursor:pointer;width:100%;font-size:15px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.card{aspect-ratio:1;border:2px solid #111;border-radius:14px;overflow:hidden;cursor:pointer;background:#ffeb3b;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900}
+.card.open{background:#fff}
+.card.matched{border-color:#4caf50;box-shadow:0 0 0 3px #4caf50}
+#win{font-size:20px;font-weight:900;color:#d81b60;margin-top:10px;display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;font-size:12px;font-weight:700}
+.legend span{background:#eee;border-radius:20px;padding:5px 9px}
+</style>
+</head>
+<body>
+<div class="phone">
+<h1>❤️ Sunilanjali Memory Game ❤️</h1>
+<p>Respectful users your most welcome from sunilanjali</p>
+<p style="font-weight:900; color:#000; font-size:16px;">kaise khele ? ek box kholo..>dusra box me same photo huaa to jodi ban jayega</p>
+<div class="top"><span>Chaal: <span id="moves">0</span></span><span>Jodi: <span id="pairs">0</span>/6</span></div>
+<button onclick="startGame()">🔄 Naya Game Shuru Karo</button>
+<div id="win">🎉 Jeet Gaye! Tum dono ki jodi No.1 hai! ❤️</div>
+<div class="grid" id="grid"></div>
+<div class="legend">
+<span>💜 Purple Heart</span><span>😊 Happy</span><span>❤️ Red Heart</span><span>😢 Sad</span><span>🖤 Black Heart</span><span>💚 Green Heart</span>
+</div>
+</div>
+<script>
+let first=null, lock=false, moves=0, matched=0;
+const grid=document.getElementById('grid');
+function getCards(){
+  return [
+    '💜','💜',
+    '😊','😊',
+    '❤️','❤️',
+    '😢','😢',
+    '🖤','🖤',
+    '💚','💚',
+  ];
+}
+function makeCards(){
+  let list = getCards().sort(()=>Math.random()-0.5);
+  grid.innerHTML=''; moves=0; matched=0; first=null;
+  document.getElementById('moves').textContent=0;
+  document.getElementById('pairs').textContent=0;
+  document.getElementById('win').style.display='none';
+  list.forEach(val=>{
+    let d=document.createElement('div'); d.className='card';
+    d.innerHTML='<span class="q">?</span><span class="emoji" style="display:none;font-size:42px">'+val+'</span>';
+    d.dataset.val=val;
+    d.onclick=()=>{
+      if(lock || d.classList.contains('open')) return;
+      d.classList.add('open');
+      d.querySelector('.emoji').style.display='block';
+      if(!first){ first=d; return; }
+      moves++; document.getElementById('moves').textContent=moves;
+      let second=d;
+      if(first.dataset.val === second.dataset.val){
+        first.classList.add('matched'); second.classList.add('matched');
+        matched++; document.getElementById('pairs').textContent=matched;
+        first=null;
+        if(matched===6) document.getElementById('win').style.display='block';
+      } else {
+        lock=true;
+        setTimeout(()=>{
+          [first, second].forEach(c=>{
+            c.classList.remove('open');
+            c.querySelector('.emoji').style.display='none';
+          });
+          first=null; lock=false;
+        },800);
+      }
+    };
+    grid.appendChild(d);
+  });
+}
+function startGame(){ makeCards(); }
+makeCards();
+</script>
+</body>
+</html>
